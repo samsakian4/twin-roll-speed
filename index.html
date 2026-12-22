@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هماهنگی سرعت دو غلطک</title>
+<meta name="claude:search" content="ماشین‌حساب فارسی برای هماهنگ کردن دور دو غلطک با قطر متفاوت. قطرها وارد می‌شوند و با کشیدن نوار سرعت، دور غلطک، دور موتور و فرکانس درایو هر موتور دیده می‌شود. هر بخش راهنما و فرمول دارد.">
+<style>
+:root{--bg:#f4f5f6;--card:#fff;--ink:#1b1f23;--mute:#5c656e;--line:#dde1e5;--acc:#0b6e69;--warn:#8a4b00;--warnbg:#fff3df;--note:#fffbe6}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1a1e21;--ink:#e8eaec;--mute:#9aa4ad;--line:#2d3338;--acc:#4fc3bb;--warn:#f0bd6b;--warnbg:#33270f;--note:#2b2815}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:21px;font-weight:600;margin:4px 0 14px}
+h2{font-size:16px;font-weight:600;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.q{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--note);color:var(--ink);cursor:pointer;font:inherit;line-height:1;position:relative}
+.q::after{content:"";position:absolute;top:0;left:0;border-top:8px solid #c62828;border-right:8px solid transparent}
+.note{background:var(--note);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.note p{margin:0 0 6px}
+.f{direction:ltr;text-align:center;unicode-bidi:isolate;display:block;font-family:ui-monospace,Consolas,monospace;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;color:var(--mute)}
+input[type=text]{width:100%;direction:ltr;text-align:end;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+.big{font-size:32px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;font-weight:400;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center}
+.row button{flex:none;width:44px;height:40px;font:inherit;font-size:20px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
+thead th{font-size:14px;color:var(--mute)}
+td b{font-size:20px;font-weight:600;color:var(--acc)}
+.info{margin:10px 0 0;font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+.warn:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>هماهنگی سرعت دو غلطک ریخته‌گری نوردی</h1>
+
+<section>
+<div class="head"><h2>قطر غلطک‌ها</h2><button class="q" data-n="n1" aria-label="راهنمای قطر" aria-expanded="false">؟</button></div>
+<div class="note" id="n1" hidden>
+<p>قطر <b>فعلی</b> هر غلطک را به میلی‌متر وارد کنید (بعد از آخرین سنگ‌زنی)، نه قطر نقشه.</p>
+<p>دو غلطک وقتی هماهنگ‌اند که سرعت سطحشان یکی باشد، نه دورشان. غلطک کوچک‌تر باید تندتر بچرخد:</p>
+<span class="f">n_bottom / n_top = D_top / D_bottom</span>
+<p>مثال اکسل: قطر بالا در A1 و پایین در B1 باشد، نسبت دور پایین به بالا: <bdi dir="ltr">=A1/B1</bdi></p>
+</div>
+<div class="grid">
+<label>قطر غلطک بالا (mm)<input type="text" inputmode="decimal" id="dt" value="900"></label>
+<label>قطر غلطک پایین (mm)<input type="text" inputmode="decimal" id="db" value="880"></label>
+</div>
+<p class="info" id="same"></p>
+</section>
+
+<section>
+<div class="head"><h2>سرعت خط</h2><button class="q" data-n="n2" aria-label="راهنمای سرعت" aria-expanded="false">؟</button></div>
+<div class="note" id="n2" hidden>
+<p>نوار را بکشید تا سرعت سطح غلطک‌ها (متر بر دقیقه) کم و زیاد شود. هر دو موتور با همان نسبت تغییر می‌کنند.</p>
+<span class="f">n (rpm) = V × 1000 / (π × D)</span>
+<p>اکسل: <bdi dir="ltr">=V*1000/(PI()*D)</bdi></p>
+<p>این ابزار سرعت <b>هماهنگ</b> را حساب می‌کند. سرعت <b>مناسب تولید</b> به ضخامت، عرض، آلیاژ، دمای مذاب و آب خنک‌کاری بستگی دارد و باید از دستورکار یا تجربه خط بیاید.</p>
+</div>
+<div class="big"><bdi id="vShow">1.00</bdi> <small>متر بر دقیقه</small></div>
+<div class="row">
+<button type="button" id="minus" aria-label="کم کردن سرعت">−</button>
+<input type="range" id="v" min="0.2" max="3" step="0.01" value="1" aria-label="سرعت خط">
+<button type="button" id="plus" aria-label="زیاد کردن سرعت">+</button>
+</div>
+<div class="grid">
+<label>حداقل نوار<input type="text" inputmode="decimal" id="vmin" value="0.2"></label>
+<label>حداکثر نوار<input type="text" inputmode="decimal" id="vmax" value="3"></label>
+</div>
+</section>
+
+<section>
+<div class="head"><h2>تنظیم موتورها</h2><button class="q" data-n="n3" aria-label="راهنمای موتور" aria-expanded="false">؟</button></div>
+<div class="note" id="n3" hidden>
+<p>نسبت گیربکس یعنی چند دور موتور برابر یک دور غلطک است. دور و فرکانس نامی را از پلاک موتور بردارید. تا وقتی خالی باشند فقط دور غلطک نشان داده می‌شود.</p>
+<span class="f">n_motor = n_roll × i</span>
+<span class="f">Hz = f_nom × n_motor / n_nom</span>
+<p>اکسل: <bdi dir="ltr">=n_roll*i</bdi> و <bdi dir="ltr">=f_nom*n_motor/n_nom</bdi></p>
+<p>فرمول فرکانس تقریبی است (لغزش موتور را دقیق حساب نمی‌کند). دور واقعی غلطک را با تاکومتر کنترل کنید.</p>
+</div>
+<div class="grid">
+<label>گیربکس بالا (i)<input type="text" inputmode="decimal" id="it"></label>
+<label>گیربکس پایین (i)<input type="text" inputmode="decimal" id="ib"></label>
+<label>دور نامی موتور بالا (rpm)<input type="text" inputmode="decimal" id="nt"></label>
+<label>دور نامی موتور پایین (rpm)<input type="text" inputmode="decimal" id="nb"></label>
+<label>فرکانس نامی بالا (Hz)<input type="text" inputmode="decimal" id="ft" value="50"></label>
+<label>فرکانس نامی پایین (Hz)<input type="text" inputmode="decimal" id="fb" value="50"></label>
+</div>
+</section>
+
+<section>
+<div class="head"><h2>نتیجه: هر موتور با چه سرعتی</h2><button class="q" data-n="n4" aria-label="راهنمای نتیجه و اصلاح" aria-expanded="false">؟</button></div>
+<div class="note" id="n4" hidden>
+<p>«اصلاح ریز» سرعت غلطک پایین را چند دهم درصد نسبت به حالت هماهنگ تغییر می‌دهد. از صفر شروع کنید و فقط با دیدن سطح ورق و جریان دو موتور، پله‌ای تغییر دهید.</p>
+<span class="f">V_bottom = V × (1 + trim / 100)</span>
+<p>اگر دور درست است ولی یک موتور آمپر بسیار بیشتری می‌کشد، دو موتور از طریق ورق با هم درگیرند؛ درایو را بررسی کنید.</p>
+</div>
+<table>
+<thead><tr><th></th><th>غلطک بالا</th><th>غلطک پایین</th></tr></thead>
+<tbody>
+<tr><th>دور غلطک (rpm)</th><td><b id="rt"></b></td><td><b id="rb"></b></td></tr>
+<tr><th>دور موتور (rpm)</th><td><b id="mt"></b></td><td><b id="mb"></b></td></tr>
+<tr><th>فرکانس درایو (Hz)</th><td><b id="ht"></b></td><td><b id="hb"></b></td></tr>
+<tr><th>سرعت سطح (m/min)</th><td id="st"></td><td id="sb"></td></tr>
+</tbody>
+</table>
+<label style="margin-top:10px">اصلاح ریز غلطک پایین (%)<input type="text" inputmode="decimal" id="trim" value="0"></label>
+<div class="warn" id="warn" role="status"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['dt','db','v','vmin','vmax','it','ib','nt','nb','ft','fb','trim'];
+function num(id){
+  const s=$(id).value.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫\/]/g,'.').replace('−','-').trim();
+  return s===''?NaN:Number(s);
+}
+const show=(id,x,d)=>$(id).textContent=Number.isFinite(x)?x.toFixed(d):'—';
+function calc(){
+  const lo=num('vmin'),hi=num('vmax');
+  if(lo>=0&&hi>lo){$('v').min=lo;$('v').max=hi;}
+  const V=Number($('v').value),Dt=num('dt'),Db=num('db'),tr=num('trim')||0,w=[];
+  show('vShow',V,2);
+  const ok=Dt>0&&Db>0;
+  if(!ok)w.push('هر دو قطر را با عدد بزرگ‌تر از صفر وارد کنید.');
+  if(!(lo>=0&&hi>lo))w.push('حداکثر نوار باید از حداقل آن بزرگ‌تر باشد.');
+  [['t',Dt,V],['b',Db,V*(1+tr/100)]].forEach(([k,D,s])=>{
+    const n=ok?s*1000/(Math.PI*D):NaN,i=num('i'+k),nn=num('n'+k),f=num('f'+k);
+    const m=i>0?n*i:NaN,hz=nn>0&&f>0?f*m/nn:NaN;
+    show('r'+k,n,3);show('m'+k,m,0);show('h'+k,hz,2);show('s'+k,ok?s:NaN,3);
+    const name=k==='t'?'بالا':'پایین';
+    if(hz>f)w.push('موتور '+name+' بالاتر از فرکانس نامی است؛ محدودیت موتور را بررسی کنید.');
+    if(hz<5)w.push('موتور '+name+' زیر 5 هرتز است؛ گشتاور و خنک‌کاری موتور را بررسی کنید.');
+  });
+  if(Math.abs(tr)>2)w.push('اصلاح بیشتر از 2 درصد است؛ اول قطرها و نسبت گیربکس را دوباره بررسی کنید.');
+  if(ok){
+    const d=(Dt/Db-1)*100;
+    $('same').textContent=Math.abs(d)<0.001?'قطرها برابرند؛ دور دو غلطک هم برابر است.':
+      'غلطک پایین باید '+Math.abs(d).toFixed(2)+'٪ '+(d>0?'تندتر':'کندتر')+' از غلطک بالا بچرخد. اگر دور دو غلطک برابر باشد، سرعت سطحشان همین‌قدر اختلاف پیدا می‌کند.';
+  }else $('same').textContent='';
+  $('warn').textContent=w.join(' ');
+  try{localStorage.setItem('caster',JSON.stringify(ids.map(i=>$(i).value)))}catch(e){}
+}
+try{
+  const s=JSON.parse(localStorage.getItem('caster'));
+  if(s){ids.forEach((id,k)=>{if(id!=='v')$(id).value=s[k]});$('v').min=num('vmin');$('v').max=num('vmax');$('v').value=s[2];}
+}catch(e){}
+ids.forEach(id=>$(id).addEventListener('input',calc));
+$('minus').onclick=()=>{$('v').stepDown();calc()};
+$('plus').onclick=()=>{$('v').stepUp();calc()};
+document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
+  const n=$(b.dataset.n);n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);
+});
+calc();
+</script>
+</body>
+</html>
