@@ -36,6 +36,7 @@ td b{font-size:20px;font-weight:600;color:var(--acc)}
 .info{margin:10px 0 0;font-size:14px}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
 .warn:empty{display:none}
+.share{width:100%;height:44px;font:inherit;border:0;border-radius:8px;background:var(--acc);color:var(--card);cursor:pointer}
 </style>
 </head>
 <body>
@@ -115,6 +116,17 @@ td b{font-size:20px;font-weight:600;color:var(--acc)}
 <label style="margin-top:10px">اصلاح ریز غلطک پایین (%)<input type="text" inputmode="decimal" id="trim" value="0"></label>
 <div class="warn" id="warn" role="status"></div>
 </section>
+
+<section>
+<div class="head"><h2>اشتراک عددها</h2><button class="q" data-n="n5" aria-label="راهنمای اشتراک" aria-expanded="false">؟</button></div>
+<div class="note" id="n5" hidden>
+<p>عددهایی که وارد می‌کنید روی همین گوشی ذخیره می‌شوند. برای فرستادن به دیگران، لینک را کپی کنید و بفرستید. عددها داخل خود لینک هستند و روی هیچ سروری ذخیره نمی‌شوند.</p>
+<p>اگر عددها را عوض کردید، لینک تازه بفرستید. هر کسی لینک را داشته باشد عددها را می‌بیند.</p>
+</div>
+<button type="button" class="share" id="share">کپی لینک با همین عددها</button>
+<p class="info" id="msg" role="status"></p>
+<input type="text" id="link" readonly hidden aria-label="لینک">
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -153,6 +165,24 @@ try{
   const s=JSON.parse(localStorage.getItem('caster'));
   if(s){ids.forEach((id,k)=>{if(id!=='v')$(id).value=s[k]});$('v').min=num('vmin');$('v').max=num('vmax');$('v').value=s[2];}
 }catch(e){}
+function fromLink(){
+  if(!location.hash.startsWith('#s='))return;
+  const a=new URLSearchParams(location.hash.slice(1)).get('s').split('_');
+  history.replaceState(null,'',location.pathname);
+  if(a.length!==ids.length){$('msg').textContent='این لینک ناقص است؛ عددها تغییر نکردند.';return;}
+  const set=id=>$(id).value=a[ids.indexOf(id)];
+  ids.filter(i=>i!=='v').forEach(set);
+  $('v').min=num('vmin');$('v').max=num('vmax');set('v');
+  $('msg').textContent='عددها از لینک دریافت شد. قبل از استفاده قطرها را کنترل کنید.';
+  calc();
+}
+$('share').onclick=async()=>{
+  const u=location.origin+location.pathname+'#'+new URLSearchParams({s:ids.map(i=>$(i).value.replace(/_/g,'')).join('_')});
+  $('link').hidden=false;$('link').value=u;
+  try{await navigator.clipboard.writeText(u);$('msg').textContent='لینک کپی شد.';}
+  catch(e){$('link').select();$('msg').textContent='کپی خودکار نشد؛ لینک زیر را دستی کپی کنید.';}
+};
+window.addEventListener('hashchange',fromLink);
 ids.forEach(id=>$(id).addEventListener('input',calc));
 $('minus').onclick=()=>{$('v').stepDown();calc()};
 $('plus').onclick=()=>{$('v').stepUp();calc()};
@@ -160,6 +190,7 @@ document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{
   const n=$(b.dataset.n);n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);
 });
 calc();
+fromLink();
 </script>
 </body>
 </html>
